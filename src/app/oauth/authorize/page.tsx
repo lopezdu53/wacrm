@@ -40,6 +40,7 @@ const DEFAULT_SCOPES = [
   'messages:read',
   'messages:send',
   'deals:read',
+  'deals:write',
   'sso:login',
 ];
 

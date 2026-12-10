@@ -49,6 +49,7 @@ it. Grant the minimum.
 | `contacts:write`     | Create and update contacts               |
 | `conversations:read` | List and read conversations              |
 | `deals:read`         | List pipelines and deals (Odoo sync)     |
+| `deals:write`        | Move deals between stages, mark won/lost |
 | `broadcasts:send`    | Launch broadcast campaigns               |
 | `webhooks:manage`    | Register and manage outbound webhooks    |
 | `sso:login`          | Mint a one-time login link for a member (server-side integrations only) |
@@ -232,6 +233,20 @@ curl "https://your-crm.example.com/api/v1/deals?updated_since=2026-01-01T00:00:0
 
 Read one deal. Scope: `deals:read`. `404` if it belongs to another
 account.
+
+### `PATCH /api/v1/deals/{id}`
+
+Move a deal to another stage and/or change its status. Scope:
+`deals:write`. Send only what changes: `stage_id` or `stage` (by name),
+`status` (`open` / `won` / `lost`), `value`, `title`, `notes`,
+`expected_close_date`. Returns the updated deal.
+
+```bash
+curl -X PATCH https://your-crm.example.com/api/v1/deals/DEAL_ID \
+  -H "Authorization: Bearer wacrm_live_xxx" \
+  -H "Content-Type: application/json" \
+  -d '{ "stage": "Won", "status": "won" }'
+```
 
 ### `GET /api/v1/pipelines`
 

@@ -121,4 +121,28 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
     },
     handle(async ({ id, ...body }) => jsonResult(await client.updateContact(id, body))),
   );
+
+  server.registerTool(
+    'update_deal',
+    {
+      title: 'Move / update deal',
+      description:
+        'Move a deal (lead / opportunity) to another stage of the funnel and/or change its status. Pass the destination as `stage` (its name, e.g. "Cotizado", "Proposal Sent", "Won") or `stage_id` (from list_pipelines). `status` is separate from the stage: set "won" when the sale closed, "lost" when it fell through, "open" to reopen — when moving a deal to a won/lost stage, set the matching status in the same call. Can also update value, title, notes and expected_close_date. Only the fields you pass change. Returns the updated deal. Needs the deals:write scope.',
+      inputSchema: {
+        id: z.string().describe('Deal id (from list_deals).'),
+        stage: z.string().optional().describe('Destination stage by name, e.g. "Cotizado".'),
+        stage_id: z.string().optional().describe('Destination stage by id (from list_pipelines). Use instead of `stage`.'),
+        status: z.enum(['open', 'won', 'lost']).optional().describe('Deal status.'),
+        value: z.number().min(0).optional().describe('Deal amount.'),
+        title: z.string().optional(),
+        notes: z.string().optional(),
+        expected_close_date: z
+          .string()
+          .optional()
+          .describe('Expected close date, YYYY-MM-DD.'),
+      },
+      annotations: { title: 'Move / update deal', readOnlyHint: false, openWorldHint: true },
+    },
+    handle(async ({ id, ...body }) => jsonResult(await client.updateDeal(id, body))),
+  );
 }
