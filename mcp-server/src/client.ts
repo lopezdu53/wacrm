@@ -215,6 +215,10 @@ export class WacrmClient {
     return this.request('GET', `/deals/${encodeURIComponent(id)}`);
   }
 
+  updateDeal(id: string, body: unknown): Promise<{ data: unknown }> {
+    return this.request('PATCH', `/deals/${encodeURIComponent(id)}`, { body });
+  }
+
   /** Not paginated — an account has a handful of pipelines/stages. */
   listPipelines(): Promise<{ data: unknown }> {
     return this.request('GET', '/pipelines');

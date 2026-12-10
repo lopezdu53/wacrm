@@ -106,3 +106,62 @@ export function serializePipeline(row: Record<string, unknown>): ApiPipeline {
       .map((s) => ({ id: s.id, name: s.name, color: s.color ?? null, position: s.position })),
   }
 }
+
+interface StagePipeline {
+  id: string
+  name: string
+  pipeline_stages: { id: string; name: string; position: number }[] | null
+}
+
+export type ResolvedStage =
+  | { ok: true; stageId: string; pipelineId: string }
+  | { ok: false; error: string }
+
+/**
+ * Resolve "which stage" from a stage id or a stage name.
+ *
+ * Names are matched case- and accent-insensitively ("cotizado" finds
+ * "Cotizado"). When several pipelines have a stage with that name the
+ * deal's current pipeline wins; if it is still ambiguous we refuse and
+ * list the options rather than move the deal somewhere unintended.
+ */
+export function resolveStage(
+  pipelines: StagePipeline[],
+  ref: string,
+  currentPipelineId: string | null,
+): ResolvedStage {
+  const all = pipelines.flatMap((p) =>
+    (p.pipeline_stages ?? []).map((s) => ({ ...s, pipeline: p })),
+  )
+  const byId = all.find((s) => s.id === ref)
+  if (byId) return { ok: true, stageId: byId.id, pipelineId: byId.pipeline.id }
+
+  const fold = (v: string) =>
+    v
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase()
+  const wanted = fold(ref)
+  let matches = all.filter((s) => fold(s.name) === wanted)
+  if (matches.length > 1 && currentPipelineId) {
+    const own = matches.filter((s) => s.pipeline.id === currentPipelineId)
+    if (own.length > 0) matches = own
+  }
+  if (matches.length === 1) {
+    return { ok: true, stageId: matches[0].id, pipelineId: matches[0].pipeline.id }
+  }
+
+  const options = all
+    .slice()
+    .sort((a, b) => a.position - b.position)
+    .map((s) => `"${s.name}" (${s.pipeline.name}, id ${s.id})`)
+    .join(', ')
+  return {
+    ok: false,
+    error:
+      matches.length > 1
+        ? `Stage '${ref}' exists in more than one pipeline; pass its stage_id. Stages: ${options}.`
+        : `Unknown stage '${ref}'. Stages: ${options || 'none'}.`,
+  }
+}
