@@ -1666,7 +1666,8 @@
       "quick-replies": "Quick replies",
       "deals": "Deals & currency",
       "members": "Team members",
-      "api": "API keys"
+      "api": "API keys",
+      "import": "Import history"
     },
     "groups": {
       "account": "Account",

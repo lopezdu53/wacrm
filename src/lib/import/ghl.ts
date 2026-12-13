@@ -17,7 +17,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { findExistingContact, isUniqueViolation } from '@/lib/contacts/dedupe';
-import { sanitizePhoneForMeta } from '@/lib/whatsapp/phone-utils';
+import {
+  canonicalContactKey,
+  isWhatsAppHandleKey,
+  sanitizePhoneForMeta,
+} from '@/lib/whatsapp/phone-utils';
 import { findOrCreateConversationForContact } from '@/lib/whatsapp/resolve-conversation';
 
 const GHL_BASE = 'https://services.leadconnectorhq.com';
@@ -366,6 +370,33 @@ export function planRows(
   return rows;
 }
 
+/**
+ * The key the contact is stored under: its phone number, or — for a
+ * customer who writes without sharing a number — the WhatsApp user id
+ * GHL shows in its place ("CO.1234…"), kept as a handle key so the
+ * whole chat still lands on one contact.
+ */
+export function resolveContactKey(
+  chat: { phone: string | null },
+  messages: GhlMessage[],
+): string {
+  const customerSide = messages
+    .filter((m) => m.messageType === 'TYPE_WHATSAPP')
+    .map((m) => (m.direction === 'inbound' ? m.from : m.to)?.trim() ?? '')
+    .filter(Boolean);
+
+  for (const raw of [chat.phone ?? '', ...customerSide]) {
+    if (isWhatsAppHandleKey(raw)) continue;
+    const phone = sanitizePhoneForMeta(raw);
+    if (phone.length >= 7 && phone.length <= 15) return phone;
+  }
+  for (const raw of customerSide) {
+    const key = canonicalContactKey(raw);
+    if (key && isWhatsAppHandleKey(key)) return key;
+  }
+  return '';
+}
+
 export interface ImportPageArgs {
   db: SupabaseClient;
   accountId: string;
@@ -421,15 +452,8 @@ export async function importGhlMessagesPage(
   if (planned.length === 0) return result;
 
   // ---- contact ----------------------------------------------
-  const inbound = messages.find(
-    (m) => m.direction === 'inbound' && digits(m.from).length >= 7,
-  );
-  const outbound = messages.find(
-    (m) => m.direction !== 'inbound' && digits(m.to).length >= 7,
-  );
-  const rawPhone = chat.phone || inbound?.from || outbound?.to || '';
-  const phone = sanitizePhoneForMeta(rawPhone);
-  if (digits(phone).length < 7) {
+  const phone = resolveContactKey(chat, messages);
+  if (!phone) {
     throw new Error('El chat no tiene un número de teléfono válido en GoHighLevel');
   }
 

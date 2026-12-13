@@ -5,6 +5,7 @@ import {
   isMessageOnChannel,
   mapStatus,
   planRows,
+  resolveContactKey,
   type GhlMessage,
 } from './ghl';
 
@@ -100,5 +101,25 @@ describe('planRows', () => {
         CH,
       ),
     ).toEqual([]);
+  });
+});
+
+describe('resolveContactKey', () => {
+  it('prefers the phone number', () => {
+    expect(resolveContactKey({ phone: '+57 310 703 2409' }, [])).toBe('573107032409');
+    expect(resolveContactKey({ phone: null }, [msg({})])).toBe('573107032409');
+  });
+
+  it('falls back to the WhatsApp user id when no number is shared', () => {
+    const id = 'CO.1234567890127833';
+    const key = resolveContactKey({ phone: null }, [
+      msg({ from: id }),
+      msg({ direction: 'outbound', from: '+57 322 4579799', to: id }),
+    ]);
+    expect(key).toBe('user:co.1234567890127833');
+  });
+
+  it('is empty when nothing identifies the customer', () => {
+    expect(resolveContactKey({ phone: null }, [msg({ from: '' })])).toBe('');
   });
 });

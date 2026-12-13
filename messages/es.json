@@ -1666,7 +1666,8 @@
       "quick-replies": "Respuestas rápidas",
       "deals": "Negocios y moneda",
       "members": "Miembros del equipo",
-      "api": "Claves de API"
+      "api": "Claves de API",
+      "import": "Importar historial"
     },
     "groups": {
       "account": "Cuenta",
