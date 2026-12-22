@@ -25,6 +25,7 @@ const pageTitles: Record<string, string> = {
   "/inbox": "inbox",
   "/opportunities": "opportunities",
   "/internal-chat": "internalChat",
+  "/social": "social",
   "/notifications": "notifications",
   "/contacts": "contacts",
   "/pipelines": "pipelines",

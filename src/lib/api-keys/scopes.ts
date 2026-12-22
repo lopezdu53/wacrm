@@ -26,6 +26,8 @@ export const API_SCOPES = [
   'sso:login',
   'products:read',
   'products:write',
+  'social:read',
+  'social:write',
 ] as const;
 
 export type ApiScope = (typeof API_SCOPES)[number];
@@ -44,6 +46,9 @@ export const SCOPE_DESCRIPTIONS: Record<ApiScope, string> = {
   'sso:login': 'Mint one-time login links for account members (SSO bridge)',
   'products:read': 'List the Odoo product library',
   'products:write': 'Create and update the Odoo product library',
+  'social:read':
+    'Read social-network messages and comments (Facebook, Instagram, YouTube, TikTok)',
+  'social:write': 'Reply to social-network messages and comments',
 };
 
 /** Type-narrow an unknown value into a valid `ApiScope`. */

@@ -50,6 +50,8 @@ it. Grant the minimum.
 | `conversations:read` | List and read conversations              |
 | `deals:read`         | List pipelines and deals (Odoo sync)     |
 | `deals:write`        | Move deals between stages, mark won/lost |
+| `social:read`        | Read social-network messages and comments |
+| `social:write`       | Reply to social-network messages and comments |
 | `broadcasts:send`    | Launch broadcast campaigns               |
 | `webhooks:manage`    | Register and manage outbound webhooks    |
 | `sso:login`          | Mint a one-time login link for a member (server-side integrations only) |
@@ -295,6 +297,53 @@ Paginated. Each message includes its `direction` (`inbound` /
 `outbound`), `status` (delivery state), `whatsapp_message_id`, and
 `content_*`. The conversation is verified to belong to your account
 first (`404` otherwise).
+
+### Social inbox
+
+Direct messages and comments from the connected Facebook pages,
+Instagram accounts, YouTube channels and TikTok accounts (connect them
+in **Settings → Redes sociales**). Separate from WhatsApp conversations.
+
+A **thread** is either a direct-message conversation (`kind: "dm"` —
+Messenger, Instagram, TikTok) or one top-level comment with its replies
+(`kind: "comment"` — all four networks; it carries the `post` it was
+written on). YouTube has no direct messages.
+
+| Endpoint | Scope | |
+| --- | --- | --- |
+| `GET /api/v1/social/accounts` | `social:read` | Connected accounts and their status. |
+| `GET /api/v1/social/threads` | `social:read` | Threads, most recently active first. Filters: `platform`, `kind`, `status` (`open`/`done`), `unread=true`. Paginated (`limit`, `cursor`). |
+| `GET /api/v1/social/threads/{id}` | `social:read` | The thread plus `messages`, oldest first. |
+| `POST /api/v1/social/threads/{id}/reply` | `social:write` | `{ "text": "…" }`. A DM thread gets a private message; a comment thread gets a **public** reply. Text only. |
+| `PATCH /api/v1/social/threads/{id}` | `social:write` | `{ "status": "open" \| "done" }`. |
+
+```jsonc
+// GET /api/v1/social/threads?unread=true
+{
+  "data": [
+    {
+      "id": "…",
+      "platform": "instagram",
+      "kind": "comment",
+      "account": { "id": "…", "name": "Mi marca", "username": "mimarca" },
+      "participant": { "id": "…", "name": "@cliente", "username": "cliente", "avatar_url": null },
+      "post": { "id": "…", "title": "Nueva línea de envasado…", "url": "https://www.instagram.com/p/…" },
+      "last_message_text": "¿Qué precio tiene?",
+      "last_message_at": "2026-12-22T15:04:05.000Z",
+      "last_direction": "inbound",
+      "unread_count": 1,
+      "status": "open"
+    }
+  ],
+  "meta": { "next_cursor": null }
+}
+```
+
+Facebook and Instagram arrive by webhook; YouTube and TikTok comments
+are polled (listing threads refreshes them in the background, at most
+every two minutes). A reply the network refuses — for example a
+Messenger/Instagram direct message outside the 24-hour window — returns
+`502` with `code: "network_error"` and the network's own message.
 
 ### `POST /api/v1/broadcasts`
 

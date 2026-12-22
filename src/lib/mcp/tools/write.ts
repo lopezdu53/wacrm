@@ -123,6 +123,44 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
   );
 
   server.registerTool(
+    'reply_social_thread',
+    {
+      title: 'Reply on social network',
+      description:
+        'Answer a social thread on its own network (text only). On a "dm" thread it sends a private direct message; on a "comment" thread it posts a PUBLIC reply under the comment, visible to everyone. Facebook and Instagram only allow a direct message within 24 hours of the customer\'s last message; YouTube has comments only. Pass `mark_done: true` to also close the thread. This writes on a real public profile — read the thread with get_social_thread and confirm the text with the user before calling. Needs the social:write scope.',
+      inputSchema: {
+        id: z.string().describe('Thread id (from list_social_threads).'),
+        text: z.string().min(1).describe('The reply text.'),
+        mark_done: z
+          .boolean()
+          .optional()
+          .describe('Also mark the thread as done after replying.'),
+      },
+      annotations: { title: 'Reply on social network', readOnlyHint: false, openWorldHint: true },
+    },
+    handle(async ({ id, text, mark_done }) => {
+      const sent = await client.replySocialThread(id, { text });
+      if (mark_done) await client.updateSocialThread(id, { status: 'done' });
+      return jsonResult(sent);
+    }),
+  );
+
+  server.registerTool(
+    'set_social_thread_status',
+    {
+      title: 'Close / reopen social thread',
+      description:
+        'Mark a social thread as "done" (handled, nothing else to answer — e.g. spam or a comment that needs no reply) or reopen it with "open". Does not send anything. Needs the social:write scope.',
+      inputSchema: {
+        id: z.string().describe('Thread id (from list_social_threads).'),
+        status: z.enum(['open', 'done']),
+      },
+      annotations: { title: 'Close / reopen social thread', readOnlyHint: false, openWorldHint: false },
+    },
+    handle(async ({ id, status }) => jsonResult(await client.updateSocialThread(id, { status }))),
+  );
+
+  server.registerTool(
     'update_deal',
     {
       title: 'Move / update deal',

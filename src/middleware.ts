@@ -20,6 +20,8 @@ export function isMachineRoute(pathname: string): boolean {
     pathname === '/api/whatsapp/evolution/webhook' ||
     pathname.startsWith('/api/whatsapp/evolution/webhook/') ||
     pathname.startsWith('/api/v1/') ||
+    pathname === '/api/social/meta/webhook' ||
+    pathname === '/api/social/tiktok/webhook' ||
     pathname === '/mcp' ||
     pathname === '/oauth/token' ||
     pathname === '/oauth/register'
@@ -146,6 +148,7 @@ export async function middleware(request: NextRequest) {
     '/agents',
     '/internal-chat',
     '/notifications',
+    '/social',
   ]
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
@@ -165,6 +168,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/api/whatsapp/evolution/webhook/') ||
     pathname === '/api/automations/cron' ||
     pathname === '/api/flows/cron' ||
+    pathname === '/api/social/cron' ||
     pathname.includes('/webhook') ||
     /\/api\/invitations\/[^/]+\/peek$/.test(pathname)
   if (!user && pathname.startsWith('/api/') && !publicApi) {

@@ -20,6 +20,7 @@
     "inbox": "Bandeja de entrada",
     "opportunities": "Oportunidades",
     "internalChat": "Chat interno",
+    "social": "Redes sociales",
     "notifications": "Notificaciones",
     "contacts": "Contactos",
     "pipelines": "Embudos",
@@ -79,6 +80,7 @@
     "inbox": "Bandeja de entrada",
     "opportunities": "Oportunidades",
     "internalChat": "Chat interno",
+    "social": "Redes sociales",
     "notifications": "Notificaciones",
     "contacts": "Contactos",
     "pipelines": "Embudos",
@@ -1667,7 +1669,8 @@
       "deals": "Negocios y moneda",
       "members": "Miembros del equipo",
       "api": "Claves de API",
-      "import": "Importar historial"
+      "import": "Importar historial",
+      "social": "Redes sociales"
     },
     "groups": {
       "account": "Cuenta",
