@@ -20,6 +20,7 @@
     "inbox": "Inbox",
     "opportunities": "Opportunities",
     "internalChat": "Internal chat",
+    "social": "Social networks",
     "notifications": "Notifications",
     "contacts": "Contacts",
     "pipelines": "Pipelines",
@@ -79,6 +80,7 @@
     "inbox": "Inbox",
     "opportunities": "Opportunities",
     "internalChat": "Internal chat",
+    "social": "Social networks",
     "notifications": "Notifications",
     "contacts": "Contacts",
     "pipelines": "Pipelines",
@@ -1667,7 +1669,8 @@
       "deals": "Deals & currency",
       "members": "Team members",
       "api": "API keys",
-      "import": "Import history"
+      "import": "Import history",
+      "social": "Social networks"
     },
     "groups": {
       "account": "Account",

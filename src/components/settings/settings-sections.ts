@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   Palette,
   PlugZap,
+  Share2,
   Shield,
   Smartphone,
   Tags,
@@ -39,6 +40,7 @@ export const SETTINGS_SECTIONS = [
   'members',
   'api',
   'import',
+  'social',
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
@@ -67,6 +69,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'workspace' },
   import: { id: 'import', label: 'Import history', icon: DatabaseBackup, group: 'workspace' },
+  social: { id: 'social', label: 'Social networks', icon: Share2, group: 'workspace' },
 };
 
 export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[] = [

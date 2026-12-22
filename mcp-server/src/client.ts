@@ -219,6 +219,39 @@ export class WacrmClient {
     return this.request('PATCH', `/deals/${encodeURIComponent(id)}`, { body });
   }
 
+  // --- Social inbox --------------------------------------------------
+
+  /** Not paginated — an account has a handful of connected accounts. */
+  listSocialAccounts(): Promise<{ data: unknown }> {
+    return this.request('GET', '/social/accounts');
+  }
+
+  listSocialThreads(query: {
+    platform?: string;
+    kind?: string;
+    status?: string;
+    unread?: boolean;
+    limit?: number;
+    cursor?: string;
+  }): Promise<Paginated<unknown>> {
+    return this.list('/social/threads', {
+      ...query,
+      unread: query.unread ? 'true' : undefined,
+    });
+  }
+
+  getSocialThread(id: string): Promise<{ data: unknown }> {
+    return this.request('GET', `/social/threads/${encodeURIComponent(id)}`);
+  }
+
+  replySocialThread(id: string, body: unknown): Promise<{ data: unknown }> {
+    return this.request('POST', `/social/threads/${encodeURIComponent(id)}/reply`, { body });
+  }
+
+  updateSocialThread(id: string, body: unknown): Promise<{ data: unknown }> {
+    return this.request('PATCH', `/social/threads/${encodeURIComponent(id)}`, { body });
+  }
+
   /** Not paginated — an account has a handful of pipelines/stages. */
   listPipelines(): Promise<{ data: unknown }> {
     return this.request('GET', '/pipelines');

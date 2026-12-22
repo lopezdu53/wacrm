@@ -30,7 +30,9 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   const isOpportunities =
     pathname === "/opportunities" || pathname.startsWith("/opportunities/");
   const isChatLane = isInbox || isOpportunities;
-  const isInternalChat = pathname.startsWith("/internal-chat");
+  // The social inbox is a full-height two-pane screen like internal chat.
+  const isInternalChat =
+    pathname.startsWith("/internal-chat") || pathname.startsWith("/social");
   const hideMobileHeader = isChatLane || isInternalChat;
 
   // Full-screen chats hide the WhatsApp-style bottom tabs.

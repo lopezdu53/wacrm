@@ -77,6 +77,57 @@ export function registerReadTools(
   );
 
   server.registerTool(
+    'list_social_accounts',
+    {
+      title: 'List social accounts',
+      description:
+        'List the social-network accounts connected to the CRM: Facebook pages, Instagram accounts, YouTube channels and TikTok accounts, with their connection status. Call this first to know which networks can be read and answered.',
+      inputSchema: {},
+      annotations: { ...READ_ONLY, title: 'List social accounts' },
+    },
+    handle(async () => jsonResult(await client.listSocialAccounts())),
+  );
+
+  server.registerTool(
+    'list_social_threads',
+    {
+      title: 'List social messages and comments',
+      description:
+        'List threads of the social inbox, most recently active first. A thread is either a direct-message conversation (kind "dm": Facebook Messenger, Instagram, TikTok) or a public comment with its replies (kind "comment": Facebook, Instagram, YouTube, TikTok — it carries the `post` it was written on). Each thread reports the network, the connected account, the person, the last message, `last_direction` ("inbound" = the customer spoke last and is waiting) and `unread_count`. Filter with unread=true to see what still needs an answer. This is separate from WhatsApp: WhatsApp chats are in list_conversations.',
+      inputSchema: {
+        platform: z
+          .enum(['facebook', 'instagram', 'youtube', 'tiktok'])
+          .optional()
+          .describe('Only this network.'),
+        kind: z
+          .enum(['dm', 'comment'])
+          .optional()
+          .describe('"dm" for direct messages, "comment" for public comments.'),
+        status: z.enum(['open', 'done']).optional().describe('Thread status.'),
+        unread: z.boolean().optional().describe('Only threads with unread inbound messages.'),
+        limit: z.number().int().min(1).max(100).optional().describe('Page size, 1–100 (default 50).'),
+        cursor: z.string().optional().describe('Opaque pagination cursor.'),
+      },
+      annotations: { ...READ_ONLY, title: 'List social messages and comments' },
+    },
+    handle(async (args) => jsonResult(await client.listSocialThreads(args))),
+  );
+
+  server.registerTool(
+    'get_social_thread',
+    {
+      title: 'Read social thread',
+      description:
+        'Read one social thread with its messages, oldest first: the full direct-message conversation, or the comment and every reply under it. `direction` "inbound" is the customer, "outbound" is the business. Read this before replying.',
+      inputSchema: {
+        id: z.string().describe('Thread id (from list_social_threads).'),
+      },
+      annotations: { ...READ_ONLY, title: 'Read social thread' },
+    },
+    handle(async ({ id }) => jsonResult(await client.getSocialThread(id))),
+  );
+
+  server.registerTool(
     'list_conversations',
     {
       title: 'List conversations',

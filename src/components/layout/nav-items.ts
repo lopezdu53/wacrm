@@ -9,6 +9,7 @@ import {
   Radio,
   Target,
   Settings,
+  Share2,
   Users,
   Workflow,
   Zap,
@@ -26,6 +27,7 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
   { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
   { href: "/opportunities", labelKey: "opportunities", icon: Target },
   { href: "/internal-chat", labelKey: "internalChat", icon: MessagesSquare },
+  { href: "/social", labelKey: "social", icon: Share2 },
   { href: "/notifications", labelKey: "notifications", icon: Bell },
   { href: "/contacts", labelKey: "contacts", icon: Users },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch },
@@ -46,6 +48,7 @@ export const RESTRICTED_NAV_HREFS = new Set([
   "/inbox",
   "/opportunities",
   "/internal-chat",
+  "/social",
   "/notifications",
 ]);
 
